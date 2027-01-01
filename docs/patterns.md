@@ -61,12 +61,18 @@ leaves the machine that holds it (docs/deploy.md).
 
 ```toml
 [patterns]
-url = "https://example.org/vigipat"    # patterns.json and patterns.sig under it
+url = "https://raw.githubusercontent.com/pat-language/vigipat/main/dist"
 ```
 
+That URL is the **default**: a server fetches the project's `dist/`
+(patterns.json and patterns.sig under it) unless the configuration sets
+`[patterns] url` to another base or to `""` (opt out). The repository
+is public, so is what it serves: patterns and their signature, never
+the signing key.
+
 - `vigipat patterns fetch --config /etc/vigipat/server.toml` fetches
-  now; the scheduler also fetches daily, with the feeds.
-- The URL must be https. Both files are downloaded, the signature is
+  now; the scheduler also fetches daily, with the feeds. The URL must
+  be https. Both files are downloaded, the signature is
   verified against the release public key built into the binary
   (`keys/release.pub`), the patterns are validated, and **only then**
   the kept copy is replaced. A fetch that fails — network, signature,

@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "patterns": [
+  {
+   "name": "db-aspnet-handlers",
+   "path": "/(elmah|trace)\\.axd([?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  },
+  {
+   "name": "db-go-pprof",
+   "path": "/debug/pprof([/?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  },
+  {
+   "name": "db-iis-config",
+   "path": "/web\\.config([?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  },
+  {
+   "name": "db-laravel-ignition",
+   "path": "/_ignition([/?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  },
+  {
+   "name": "db-symfony-profiler",
+   "path": "/_profiler([/?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  },
+  {
+   "name": "db-wp-debug-log",
+   "path": "/wp-content/debug\\.log([?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  },
+  {
+   "name": "db-wp-install",
+   "path": "/wp-admin/(setup-config|install|upgrade)\\.php([?]|$)",
+   "statuses": [
+    "4xx",
+    "5xx"
+   ],
+   "maxretry": 1,
+   "findtime": "5m",
+   "bantime": "30d",
+   "kind": "scan"
+  }
+ ]
+}

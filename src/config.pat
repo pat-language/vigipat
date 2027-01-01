@@ -261,6 +261,10 @@ class AttackConf:
     scan_ban_days: float = 3.0
     web_allow: list[str] = []
 
+# the public pattern database's home by default: the repository's dist/
+# (docs/patterns.md). Set [patterns] url = "" to opt out.
+DEFAULT_PATTERNS_URL = "https://raw.githubusercontent.com/pat-language/vigipat/main/dist"
+
 @clone
 class Config:
     """The server's configuration.
@@ -296,7 +300,8 @@ class Config:
     jails: the `[[jail]]` tables, checked (jails.pat's jails_for makes
         each machine's jails of them).
     patterns_url: the base URL the public pattern database is fetched
-        from (`[patterns] url`, docs/patterns.md), "" for none.
+        from (`[patterns] url`, docs/patterns.md), the repository's
+        dist/ by default, "" to opt out.
     """
     path: str = ""
     host: str = "127.0.0.1"
@@ -520,7 +525,7 @@ def parse_config(text: str, path: str) -> Config throws ValueError:
     feed_url(path, "vuxml", c.vuxml_url)
     feed_url(path, "epss", c.epss_url)
     pu = j.get("patterns").unwrap_or(JsonObject({}))
-    c.patterns_url = str_of(pu, "url", "")
+    c.patterns_url = str_of(pu, "url", DEFAULT_PATTERNS_URL)
     if c.patterns_url != "" and not c.patterns_url.starts_with("https://"):
         raise ValueError(f"{path}: patterns.url is an https:// URL, not '{c.patterns_url}'")
     levels = j.get("levels").unwrap_or(JsonObject({}))
