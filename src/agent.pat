@@ -34,8 +34,7 @@ from collect import collect
 from history import profile_changes
 from osv import jstr
 from std.crypto import sha256_hex
-from std.process import run_process
-from text import words
+from std.process import run_process, exe_path
 from release import (
     Manifest,
     RELEASE_PUB,
@@ -299,22 +298,13 @@ async def agent_cycle(a: AgentConf, token: str, tries: int) -> bool throws IoErr
 def self_exe() -> str:
     """The path of the running binary.
 
-    returns: /proc/self/exe's target on Linux; on FreeBSD, which has no
-        /proc, `procstat -b`'s for this process (the parent of the
-        `sh` that asks: pat gap 18); "" when unknown.
+    returns: it, links resolved; "" when unknown.
     """
-    if exists("/proc/self/exe"):
-        return realpath("/proc/self/exe").unwrap_or("")
-    match run_process(["sh", "-c", "procstat -b $PPID"]):
-        case Ok(r):
-            if r.status == 0:
-                for line in r.out.split("\n"):
-                    w = words(line)
-                    if len(w) >= 4 and w[0] != "PID":
-                        return realpath(w[len(w) - 1]).unwrap_or(w[len(w) - 1])
-        case Err(_):
-            pass
-    return ""
+    match exe_path():
+        case Ok(p):
+            return p
+        case Err(e):
+            return ""
 
 def installed_binary(a: AgentConf) -> str:
     """Where the agent's binary lives: the unit runs it from there, and a

@@ -324,6 +324,10 @@ async def starttls_send(s: Smtp, to: list[str], message: str) throws IoError:
         connection failed.
     """
     var c = await connect(s.host, s.port)
+    # the clear-text start too: without a limit a server that never
+    # answers would hold the waiter for ever (pat gap 17, closed by
+    # Conn.set_timeout); `tls_upgrade` keeps the limit
+    c.set_timeout(60.0)
     var r = Replies()
     await command_clear(c, r, "", 220)
     ehlo = await command_clear(c, r, "EHLO vigipat", 250)

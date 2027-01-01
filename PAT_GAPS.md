@@ -29,6 +29,7 @@ marked `# pat gap N`.
 | 20. A file's identity (inode, device) | open |
 | 21. Resolving a host name | open |
 | 22. Reading an SQLite database | open |
+| 23. A file's owner (uid, gid) | open |
 
 ## 1. Reading a symbolic link — fixed, efde2d4
 
@@ -147,20 +148,21 @@ the dashboard's logo is read when vigipat is compiled.
 `TlsConn` had `set_timeout`; `Conn` had none, so a read on a plain
 connection waited for ever. SMTP on port 587 speaks in clear until
 STARTTLS: a server that accepts and then stays silent holds the
-greeting's read. vigipat sends each escalation e-mail in a task of its
-own (src/server.pat, `deliver`, `# pat gap 17`), so such a server holds
-that task only, and the TLS part of the exchange has its 60 s limit.
-Fixed in 0.7.11: `Conn.set_timeout(seconds)`, kept across `tls_upgrade`
-(pat ISSUES #84); the task-per-mail workaround can go.
+greeting's read. Fixed in 0.7.11: `Conn.set_timeout(seconds)`, kept
+across `tls_upgrade` (pat ISSUES #84). Since 0.5.0 vigipat sets the
+limit on the clear-text connection too (src/mail.pat, `starttls_send`)
+and awaits each escalation e-mail directly (src/server.pat, `deliver`):
+a stalled server holds only that await, at most 60 s.
 
 ## 18. The running program's path and pid — fixed, 022a96e
 
 The agent replaces its own binary only when it runs the installed one.
 Linux gives the path as /proc/self/exe; FreeBSD (OPNsense) mounts no
-/proc. vigipat asks `procstat -b` about the parent of a `sh -c` it
-starts (src/agent.pat, `self_exe`). Fixed in 0.7.11: `process.exe_path()`
-(the running executable's absolute path, links resolved) and
-`process.getpid()`; the `procstat` workaround can go.
+/proc, and vigipat asked `procstat -b` about the parent of a `sh -c` it
+started. Fixed in 0.7.11: `process.exe_path()` (the running
+executable's absolute path, links resolved) and `process.getpid()`.
+Since 0.5.0 `self_exe` (src/agent.pat) is `exe_path()` alone, on both
+systems.
 
 ## 19. Is stdin a terminal; reading a password — open
 
@@ -202,3 +204,12 @@ fails (src/logagent.pat, `f2b_import`, `# pat gap 22`). It needs
 fail2ban running; its database alone, fail2ban stopped, is not read.
 Wanted: a read-only SQLite reader (Python's `sqlite3`: `connect`,
 `execute`, rows as tuples).
+
+## 23. A file's owner (uid, gid) — open
+
+std.fs's `stat` gives a file's kind, size and times, no owner. The root
+agent searches the fixed directories only, never `PATH` (src/ctx.pat,
+`new_ctx`): without the owner a `PATH` directory cannot be vetted as
+root's own, and one another user can write to would let that user plant
+a program the agent would run as root. Wanted: `stat(path).uid` and
+`.gid` (Python's `st_uid`, `st_gid`).

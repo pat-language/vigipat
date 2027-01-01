@@ -373,10 +373,10 @@ async def deliver(
                 continue
             match smtp:
                 case Some(s):
-                    # pat gap 17: a plain Conn has no time limit, so the
-                    # clear-text start of STARTTLS could wait for ever; in
-                    # a task of its own, a stalled server holds only it
-                    spawn_local(email_escalation(s.clone(), c.mail.to.clone(), mail_subject(a, c.alerts.language), mail_body(a, c.alerts.language), a.id)).detach()
+                    # the connection's reads and writes have a time limit
+                    # (mail.pat, pat gap 17 closed by Conn.set_timeout),
+                    # so a stalled server holds only this await
+                    await email_escalation(s.clone(), c.mail.to.clone(), mail_subject(a, c.alerts.language), mail_body(a, c.alerts.language), a.id)
                 case None:
                     log(
                         f"escalation of {a.id} not e-mailed (no account): {mail_subject(a, c.alerts.language)}",
