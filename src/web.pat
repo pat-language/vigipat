@@ -53,6 +53,7 @@ from http import (
 )
 from store import read_tokens, authenticate, store_profile, list_machines, valid_host
 from users import Login, login_of, server_secret, csrf_token, csrf_ok, day_of, read_users, set_zulip
+from dashlock import locked, count_failure, clear_failures, attempted_name
 from alerts import load_state, save_state, AckResult, ack_from_dashboard, MAX_ACK_RANGE
 from messages import ack_replies
 from std.crypto import b64decode, decode_utf8
@@ -509,23 +510,33 @@ def refused(status: int, msg: str) -> Response:
 
 def gate(site: Site, req: Request, peer: str, need: str) -> (Login, Response):
     """The checks of a dashboard request, in order: the client's address
-    (`[dashboard] allow`), the login (users.pat), the permission.
+    (`[dashboard] allow`), the lockout of a name and address after too
+    many failed logins (dashlock.pat), the login (users.pat), the
+    permission.
 
     site: the server.
     req: the request.
     peer: the client's address.
     need: the permission the request needs.
     returns: the login, and the refusal (status 0 when the request
-        passes): 404 to another address, 401 without a valid login,
-        403 without the permission.
+        passes): 404 to another address, 429 when locked out, 401
+        without a valid login, 403 without the permission.
     """
     nobody = Login("", [])
     d = site.config.dashboard
     if not address_in(peer, d.allow):
         return (nobody.clone(), error(404, "not found"))
+    auth = req.header("authorization")
+    attempted = attempted_name(auth)
+    now = now_s()
+    # a name and address locked out are refused before the password is
+    # checked: the check is the expensive part (argon2), and a locked
+    # out guess must not cost it
+    if attempted != "" and locked(site.data, attempted, peer, now):
+        return (nobody.clone(), error(429, "too many failed logins: try again in a few minutes"))
     var who: Option[Login] = None
     try:
-        who = login_of(site.data, d.password_hash, req.header("authorization"))
+        who = login_of(site.data, d.password_hash, auth)
     except IoError as e:
         eprint(f"vigipat server: users: {e.message()}")
         return (nobody.clone(), error(500, "the users cannot be read"))
@@ -534,6 +545,7 @@ def gate(site: Site, req: Request, peer: str, need: str) -> (Login, Response):
         return (nobody.clone(), error(500, "the users cannot be read"))
     match who:
         case Some(u):
+            clear_failures(site.data, attempted, peer, now)
             note_login(site.data, u.name, peer)
             if not u.may(need):
                 return (
@@ -542,8 +554,9 @@ def gate(site: Site, req: Request, peer: str, need: str) -> (Login, Response):
                 )
             return (u.clone(), Response(0))
         case None:
-            if req.header("authorization") != "":
-                note_failure(site.data, req.header("authorization"), peer)
+            if auth != "":
+                note_failure(site.data, auth, peer)
+                count_failure(site.data, attempted, peer, now)
             var r = text_response("a dashboard user and its password are required\n", 401)
             r.headers["WWW-Authenticate"] = "Basic realm=\"vigipat\", charset=\"UTF-8\""
             return (nobody.clone(), r)
