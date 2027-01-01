@@ -1,6 +1,7 @@
 """The escalation e-mail, sent through an SMTP account with AUTH.
 
-The account is in an env file (`[email] env`, root, mode 600):
+The account is in an env file (`[email] env`, mode 600, or 440 under
+systemd's LoadCredential):
 `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`; `FROM`, the
 sender, is `SMTP_USER` when absent (Microsoft 365 refuses any other
 From address: SendAsDenied); `SMTP_CA_FILE` for a server whose

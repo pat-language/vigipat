@@ -252,8 +252,18 @@ def test_cursor_and_config() throws IoError, ValueError:
     write_file(d + "/m365.env", "TENANT_ID=t\nCLIENT_ID=c\nCLIENT_SECRET='s=1'\n")?
     chmod(d + "/m365.env", 0o600)?
     assert load_m365(d + "/m365.env").secret == "s=1"
-    # readable by others than its owner is refused: it holds credentials
+    # mode 440 is accepted: systemd's LoadCredential delivers it so
+    chmod(d + "/m365.env", 0o440)?
+    assert load_m365(d + "/m365.env").secret == "s=1"
+    # readable by others is refused: it holds credentials
     chmod(d + "/m365.env", 0o644)?
+    try:
+        load_m365(d + "/m365.env")
+        assert false
+    except IoError as e:
+        assert e.message().contains("chmod 600")
+    # group write is refused too
+    chmod(d + "/m365.env", 0o660)?
     try:
         load_m365(d + "/m365.env")
         assert false

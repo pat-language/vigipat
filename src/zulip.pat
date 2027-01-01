@@ -3,7 +3,8 @@ read the stream's messages and reactions through an event queue
 (`POST /api/v1/register`, then `GET /api/v1/events`, long-polled).
 
 The bot's e-mail and API key come from an env file (`EMAIL=`,
-`API_KEY=`), readable by the server's user only.
+`API_KEY=`), with no access for others and no group write (mode 600,
+or 440 under systemd's LoadCredential).
 """
 
 from std.json import Json, JsonNull, json_loads, json_dumps
@@ -62,16 +63,18 @@ def env_file(path: str) -> dict[str, str] throws IoError:
     """The `NAME=value` lines of an env file; blank lines and `#`
     comments skipped, quotes around a value removed.
 
-    path: the file, which holds credentials and must be readable by
-        its owner only, as the agent's token file is (read_token).
+    path: the file, which holds credentials. It must give no access to
+        others and no write to the group: mode 600, or 440 when systemd
+        delivers it as a LoadCredential (the group is the service's
+        own). What is refused is world access and group write.
     returns: the values.
-    throws IoError: it cannot be read, or others than its owner can
-        read it.
+    throws IoError: it cannot be read, or its mode gives others access
+        or the group write.
     """
     mode = file_mode(path)?
-    if mode & 0o077 != 0:
+    if mode & 0o027 != 0:
         raise IoError(
-            f"{path}: mode {mode:o}: it holds credentials, readable by its owner only (chmod 600)",
+            f"{path}: mode {mode:o}: it holds credentials, no access for others and no group write (chmod 600, or 440 under systemd's LoadCredential)",
         )
     var out: dict[str, str] = {}
     for raw in read_file(path)?.split("\n"):

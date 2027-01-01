@@ -5,8 +5,8 @@ security events (events.pat) for the acknowledgement rules
 
 The app registration has the API's
 `ActivityFeed.Read` permission; its tenant, client id and secret are in
-an env file, root's, mode 600 (`TENANT_ID=`, `CLIENT_ID=`,
-`CLIENT_SECRET=`).
+an env file, mode 600 or 440 under systemd's LoadCredential
+(`TENANT_ID=`, `CLIENT_ID=`, `CLIENT_SECRET=`).
 
 Each poll, for each content type: list the content blobs made since
 the last poll (`GET .../subscriptions/content`, paged by the
