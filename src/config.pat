@@ -30,6 +30,7 @@ internet_ports = [80, 443]
 [m365]                   # docs/m365.md
 [attacks]                # docs/logs.md
 [[jail]]                 # docs/logs.md: the local jails
+[patterns]               # docs/patterns.md: the public pattern database
 [[acknowledge]]
 ```
 """
@@ -294,6 +295,8 @@ class Config:
     attacks: the logs' correlation and the bans.
     jails: the `[[jail]]` tables, checked (jails.pat's jails_for makes
         each machine's jails of them).
+    patterns_url: the base URL the public pattern database is fetched
+        from (`[patterns] url`, docs/patterns.md), "" for none.
     """
     path: str = ""
     host: str = "127.0.0.1"
@@ -319,6 +322,7 @@ class Config:
     m365: M365Conf = M365Conf()
     attacks: AttackConf = AttackConf()
     jails: list[Json] = []
+    patterns_url: str = ""
 
     def machine(self, name: str) -> Machine:
         """A machine's declaration.
@@ -515,6 +519,10 @@ def parse_config(text: str, path: str) -> Config throws ValueError:
     feed_url(path, "kev", c.kev_url)
     feed_url(path, "vuxml", c.vuxml_url)
     feed_url(path, "epss", c.epss_url)
+    pu = j.get("patterns").unwrap_or(JsonObject({}))
+    c.patterns_url = str_of(pu, "url", "")
+    if c.patterns_url != "" and not c.patterns_url.starts_with("https://"):
+        raise ValueError(f"{path}: patterns.url is an https:// URL, not '{c.patterns_url}'")
     levels = j.get("levels").unwrap_or(JsonObject({}))
     match levels.get("epss"):
         case Some(v):

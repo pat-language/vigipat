@@ -1,0 +1,9 @@
+{
+  "name": "db-go-pprof",
+  "path": "/debug/pprof([/?]|$)",
+  "statuses": ["4xx", "5xx"],
+  "maxretry": 1,
+  "findtime": "5m",
+  "bantime": "30d",
+  "kind": "scan"
+}

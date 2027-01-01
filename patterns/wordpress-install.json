@@ -1,0 +1,9 @@
+{
+  "name": "db-wp-install",
+  "path": "/wp-admin/(setup-config|install|upgrade)\\.php([?]|$)",
+  "statuses": ["4xx", "5xx"],
+  "maxretry": 1,
+  "findtime": "5m",
+  "bantime": "30d",
+  "kind": "scan"
+}

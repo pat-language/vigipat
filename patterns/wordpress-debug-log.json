@@ -1,0 +1,9 @@
+{
+  "name": "db-wp-debug-log",
+  "path": "/wp-content/debug\\.log([?]|$)",
+  "statuses": ["4xx", "5xx"],
+  "maxretry": 1,
+  "findtime": "5m",
+  "bantime": "30d",
+  "kind": "scan"
+}

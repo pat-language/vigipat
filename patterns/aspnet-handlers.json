@@ -1,0 +1,9 @@
+{
+  "name": "db-aspnet-handlers",
+  "path": "/(elmah|trace)\\.axd([?]|$)",
+  "statuses": ["4xx", "5xx"],
+  "maxretry": 1,
+  "findtime": "5m",
+  "bantime": "30d",
+  "kind": "scan"
+}

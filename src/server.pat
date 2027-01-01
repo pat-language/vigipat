@@ -32,6 +32,7 @@ from config import Config
 from conn import plain_stream, tls_stream
 from web import Site, serve_conn, pending_dir, take_ack_replies
 from store import append_capped, EVENTS_LOG_CAP
+from patterns import fetch_patterns
 from settings import effective_config, take_reassess
 from report import MachineReport, assess_machines
 from feeds import fetch_feeds, load_feeds
@@ -295,6 +296,13 @@ async def scheduler_step(
             log("feeds: " + e.message())
         except ValueError as e:
             log("feeds: " + e.message())
+        if c.patterns_url != "":
+            try:
+                log(await spawn_blocking(fetch_patterns(c.patterns_url, data)))
+            except IoError as e:
+                log("patterns: " + e.message())
+            except ValueError as e:
+                log("patterns: " + e.message())
     if need:
         try:
             cc = c.clone()

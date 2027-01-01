@@ -28,7 +28,9 @@ from report import assess_machines, fleet_report, machine_report
 from server import run_server
 from settings import effective_config
 from users import add_user, remove_user, read_users, parse_can
-from release import keygen, sign_release
+from release import keygen, sign_release, verify_manifest, RELEASE_PUB
+from patterns import build_specs, patterns_text, sign_patterns, fetch_patterns, load_specs
+from logs import jget_str
 from m365 import M365Cursor, OVERLAP, load_m365, poll
 from std.future import block_on
 from attacks import (
@@ -61,7 +63,7 @@ from std.process import getuid, run_process
 # the server commands that write the data directory
 WRITERS = ["server", "token", "feeds", "store", "m365", "user", "bans"]
 
-USAGE = "usage: vigipat collect [--compact] [probe ...]\n       vigipat agent --config FILE [--once]\n       vigipat server --config FILE\n       vigipat alerts preview --config FILE\n       vigipat m365 poll [HOURS] [--env FILE] --config FILE\n       vigipat password  (asks the dashboard's password, prints its hash)\n       vigipat token add HOST --config FILE\n       vigipat user add NAME --can view,machines,mitigations,acks|admin [--zulip EMAIL] --config FILE  (asks the password; reads it on stdin without a terminal)\n       vigipat user remove NAME --config FILE\n       vigipat user list --config FILE\n       vigipat events status --config FILE\n       vigipat bans list [--kind scan|brute_force|manual] --config FILE\n       vigipat bans add ADDR [--days N] [--reason TEXT] --config FILE\n       vigipat bans remove ADDR --config FILE\n       vigipat bans restore-local [MACHINE] --config FILE\n       vigipat logs FILE [syslog|web|journal]  (the events the agent's rules find in it)\n       vigipat feeds fetch --config FILE\n       vigipat feeds load --config FILE\n       vigipat report [HOST] [--all] --config FILE\n       vigipat store HOST PROFILE.json --config FILE\n       vigipat release keygen --key FILE\n       vigipat release sign --key FILE --binary BIN --platform PLATFORM --out DIR [--version V]\n       vigipat version\nprobes: identity kernel packages network ssh accounts containers"
+USAGE = "usage: vigipat collect [--compact] [probe ...]\n       vigipat agent --config FILE [--once]\n       vigipat server --config FILE\n       vigipat alerts preview --config FILE\n       vigipat m365 poll [HOURS] [--env FILE] --config FILE\n       vigipat password  (asks the dashboard's password, prints its hash)\n       vigipat token add HOST --config FILE\n       vigipat user add NAME --can view,machines,mitigations,acks|admin [--zulip EMAIL] --config FILE  (asks the password; reads it on stdin without a terminal)\n       vigipat user remove NAME --config FILE\n       vigipat user list --config FILE\n       vigipat events status --config FILE\n       vigipat bans list [--kind scan|brute_force|manual] --config FILE\n       vigipat bans add ADDR [--days N] [--reason TEXT] --config FILE\n       vigipat bans remove ADDR --config FILE\n       vigipat bans restore-local [MACHINE] --config FILE\n       vigipat logs FILE [syslog|web|journal]  (the events the agent's rules find in it)\n       vigipat feeds fetch --config FILE\n       vigipat feeds load --config FILE\n       vigipat report [HOST] [--all] --config FILE\n       vigipat store HOST PROFILE.json --config FILE\n       vigipat release keygen --key FILE\n       vigipat release sign --key FILE --binary BIN --platform PLATFORM --out DIR [--version V]\n       vigipat patterns build [--dir DIR] [--out DIR] [--key FILE]\n       vigipat patterns fetch --config FILE\n       vigipat patterns list --config FILE\n       vigipat version\nprobes: identity kernel packages network ssh accounts containers"
 
 def run_collect(args: list[str]) -> int:
     """`vigipat collect`.
@@ -537,6 +539,62 @@ def run_release(args: list[str]) -> int throws IoError, ValueError:
     eprint(USAGE)
     return 2
 
+def run_patterns(args: list[str]) -> int throws IoError, ValueError:
+    """`vigipat patterns build|fetch|list ...`.
+
+    args: the arguments after `patterns`.
+    returns: the exit status.
+    throws IoError: a file or a download failed.
+    throws ValueError: a bad argument, key or patterns.
+    """
+    if len(args) == 0:
+        eprint(USAGE)
+        return 2
+    var opts: dict[str, str] = {}
+    var i = 1
+    while i + 1 < len(args) and args[i].starts_with("--"):
+        opts[args[i].byte_slice(2, args[i].byte_len())] = args[i + 1]
+        i += 2
+    if i != len(args):
+        eprint(USAGE)
+        return 2
+    if args[0] == "build":
+        dir = opts.get("dir").unwrap_or("patterns")
+        out = opts.get("out").unwrap_or(".")
+        specs = build_specs(dir)
+        n = len(specs)
+        text = patterns_text(specs)
+        makedirs(out)?
+        write_file(out + "/patterns.json", text)?
+        var signed = ""
+        if opts.contains("key"):
+            k = opts["key"]
+            sig = sign_patterns(k, text)
+            if not verify_manifest(RELEASE_PUB, text, sig):
+                raise ValueError(f"{k} is not the key of keys/release.pub: not signed")
+            write_file(out + "/patterns.sig", sig + "\n")?
+            signed = " signed"
+        print(f"patterns: {n} jails{signed} -> {out}/patterns.json")
+        return 0
+    if args[0] == "fetch" or args[0] == "list":
+        if not opts.contains("config"):
+            eprint(USAGE)
+            return 2
+        c = load_config(opts["config"])
+        if args[0] == "fetch":
+            if c.patterns_url == "":
+                eprint("vigipat patterns: patterns.url is not set in the configuration")
+                return 2
+            print(fetch_patterns(c.patterns_url, c.data))
+            return 0
+        specs = load_specs(c.data)
+        for s in specs:
+            print(f"{jget_str(s, 'name')}: {jget_str(s, 'path')}")
+        print(f"{len(specs)} fetched patterns, {len(c.jails)} local [[jail]] tables")
+        return 0
+    eprint(USAGE)
+    return 2
+
 def run_password() -> int throws IoError, ValueError:
     """`vigipat password`: the Argon2id hash of a password read on stdin.
 
@@ -576,6 +634,15 @@ def main() -> int:
             return 1
         except ValueError as e:
             eprint(f"vigipat release: {e.message()}")
+            return 1
+    if cmd == "patterns":
+        try:
+            return run_patterns(args[1:])
+        except IoError as e:
+            eprint(f"vigipat patterns: {e.message()}")
+            return 1
+        except ValueError as e:
+            eprint(f"vigipat patterns: {e.message()}")
             return 1
     if cmd == "logs":
         try:

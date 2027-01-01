@@ -26,7 +26,10 @@ def test_attempted_name():
 def test_count_and_lock() throws IoError:
     """FAIL_MAX failures within the window lock; the case of the name
     does not start a fresh count; another name or address is not
-    locked; the lockout ends."""
+    locked; the lockout ends.
+
+    throws IoError: a test file cannot be written.
+    """
     d = temp_dir("dashlock")
     t0 = 1000000.0
     peer = "192.0.2.10"
@@ -42,7 +45,10 @@ def test_count_and_lock() throws IoError:
 
 def test_window_and_clear() throws IoError:
     """A successful login clears the count; failures past the window do
-    not add up to the earlier ones."""
+    not add up to the earlier ones.
+
+    throws IoError: a test file cannot be written.
+    """
     d = temp_dir("dashlock2")
     t0 = 2000000.0
     peer = "192.0.2.10"
@@ -60,7 +66,11 @@ def test_window_and_clear() throws IoError:
 
 def test_prune_and_bad_file() throws IoError, ValueError:
     """Old entries are pruned on a write; a state that is not JSON
-    locks no one."""
+    locks no one.
+
+    throws IoError: a test file cannot be written.
+    throws ValueError: the state read back is not JSON.
+    """
     d = temp_dir("dashlock3")
     t0 = 3000000.0
     count_failure(d, "bob", "192.0.2.10", t0)

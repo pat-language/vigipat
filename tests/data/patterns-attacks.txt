@@ -1,0 +1,30 @@
+# Attack URLs each pattern of patterns/ must count (tests/test_patterns.pat).
+# Scanners ask for these on every host; no legitimate client does.
+/wp-admin/setup-config.php
+/wp-admin/install.php
+/wp-admin/upgrade.php
+/blog/wp-admin/setup-config.php
+/wp-admin/setup-config.php?step=1
+/wp-admin/install.php?language=en
+/wp-content/debug.log
+/wp-content/debug.log?download=1
+/blog/wp-content/debug.log
+/_ignition/execute-solution
+/_ignition/health-check
+/_ignition/update-config
+/_ignition
+/web.config
+/Web.Config
+/subdir/web.config
+/web.config?probe=1
+/elmah.axd
+/trace.axd
+/subdir/elmah.axd
+/trace.axd?doc=1
+/debug/pprof
+/debug/pprof/
+/debug/pprof/heap
+/debug/pprof/profile?seconds=30
+/_profiler/abc123
+/_profiler/open?file=wp-config.php
+/_profiler

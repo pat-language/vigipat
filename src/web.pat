@@ -53,6 +53,7 @@ from http import (
 )
 from store import read_tokens, authenticate, store_profile, list_machines, valid_host
 from store import append_capped, rate_ok, EVENTS_LOG_CAP, RATE_PROFILE_SECONDS, RATE_PROFILE_BURST, RATE_EVENTS_SECONDS, RATE_EVENTS_BURST
+from patterns import load_specs
 from users import Login, login_of, server_secret, csrf_token, csrf_ok, day_of, read_users, set_zulip
 from dashlock import locked, count_failure, clear_failures, attempted_name
 from alerts import load_state, save_state, AckResult, ack_from_dashboard, MAX_ACK_RANGE
@@ -346,7 +347,18 @@ def get_bans(site: Site, req: Request) -> Response:
         bans = active_bans(load_bans(site.data), now) if enabled else []
         have = req.query_params().get("have").unwrap_or("")
         var extra: dict[str, Json] = {}
-        extra["jails"] = JsonArray([jail_json(j) for j in jails_for(host, c.jails)])
+        # the fetched patterns first, the local [[jail]] tables after:
+        # a local table wins a name it shares with a fetched pattern
+        var specs: list[Json] = []
+        try:
+            specs = load_specs(site.data)
+        except IoError as e:
+            eprint(f"vigipat server: patterns: {e.message()}")
+        except ValueError as e:
+            eprint(f"vigipat server: patterns: {e.message()}")
+        for s in c.jails.clone():
+            specs.append(s.clone())
+        extra["jails"] = JsonArray([jail_json(j) for j in jails_for(host, specs)])
         extra["spare"] = JsonArray([JsonStr(a) for a in load_spare(site.data)])
         extra["unban"] = unbans_json(load_unbans(site.data, now))
         restore = restore_for(

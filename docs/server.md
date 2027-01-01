@@ -96,6 +96,16 @@ vigipat bans restore-local [MACHINE] --config /etc/vigipat/server.toml # fail2ba
   `<data>/users.json`; while it holds no user, any name with the shared
   `[dashboard] password_hash` logs in with the `view` permission only
   (create a user with `vigipat user add` for edit rights).
+  A name and address that fail to log in too often are locked out: 8
+  failures within 10 minutes lock the pair out for 15 minutes, answered
+  429 before the password is checked (src/dashlock.pat, the state in
+  `<data>/logs/_dashboard/failures.json`; the name's case is ignored,
+  a successful login clears the count, and a state that cannot be read
+  locks no one). Behind a reverse proxy all clients share one address,
+  so the lockout is per name there — it still stops a password tried
+  again and again against one account. The trade-off is the classic
+  one: someone who knows a name can lock its owner out for a quarter
+  of an hour; delete the entry in `failures.json` to lift it at once.
 - `GET /settings`: the machines' declarations, the mitigations and the
   acknowledgement rules, each with its source (the configuration file
   or the dashboard). `GET /machine/NAME`: a machine's listening sockets
@@ -144,6 +154,11 @@ left out, `feeds fetch` and `feeds load` rebuild them):
 <data>/reassess                         a settings change waiting for the scheduler
 <data>/logs/<host>/<day>.jsonl         the machine's log events of a UTC day ([attacks] retention_days)
 <data>/logs/<host>/<day>.fw.jsonl      its firewall's blocked packets (14 days)
+<data>/logs/_dashboard/seen.json       the dashboard logins already recorded (an hour apart)
+<data>/logs/_dashboard/failures.json   the dashboard's failed logins, for the lockout (docs/deploy.md)
+<data>/machines/<host>/rate.json       the machine's post rate-limit buckets (profiles, event batches)
+<data>/patterns.json                   the fetched public patterns, signed (docs/patterns.md)
+<data>/patterns.sig                    their signature, verified against the release key before keeping
 <data>/logs/<host>/status.json         its log reader: last batch, sequence, sources, bans
 <data>/logs/<host>/restore.json        the bans it imported from fail2ban, to give back once
 <data>/restore_local.done              the restore made at the first start
