@@ -495,6 +495,7 @@ def test_starttls_fake() throws IoError:
         d + "/email.env",
         "SMTP_HOST=localhost\nSMTP_PORT=587\nSMTP_USER=alerts@example.org\nSMTP_PASSWORD=\"pa ss\\\"word\"\n",
     )?
+    chmod(d + "/email.env", 0o600)?
     s0 = load_smtp(d + "/email.env")
     assert s0.sender == "alerts@example.org"
     assert s0.port == 587

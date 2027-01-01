@@ -243,13 +243,22 @@ def test_cursor_and_config() throws IoError, ValueError:
     assert not back.seen.contains("old")
     assert len(load_cursor(d + "/none").until) == 0
     write_file(d + "/m365.env", "TENANT_ID=t\nCLIENT_ID=c\n")?
+    chmod(d + "/m365.env", 0o600)?
     try:
         load_m365(d + "/m365.env")
         assert false
     except IoError as e:
         assert e.message().contains("CLIENT_SECRET")
     write_file(d + "/m365.env", "TENANT_ID=t\nCLIENT_ID=c\nCLIENT_SECRET='s=1'\n")?
+    chmod(d + "/m365.env", 0o600)?
     assert load_m365(d + "/m365.env").secret == "s=1"
+    # readable by others than its owner is refused: it holds credentials
+    chmod(d + "/m365.env", 0o644)?
+    try:
+        load_m365(d + "/m365.env")
+        assert false
+    except IoError as e:
+        assert e.message().contains("chmod 600")
     drop(d)
     off = parse_config("listen = \"127.0.0.1:8740\"\n", "t.toml")
     assert off.m365.env == ""

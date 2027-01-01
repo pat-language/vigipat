@@ -62,10 +62,17 @@ def env_file(path: str) -> dict[str, str] throws IoError:
     """The `NAME=value` lines of an env file; blank lines and `#`
     comments skipped, quotes around a value removed.
 
-    path: the file.
+    path: the file, which holds credentials and must be readable by
+        its owner only, as the agent's token file is (read_token).
     returns: the values.
-    throws IoError: it cannot be read.
+    throws IoError: it cannot be read, or others than its owner can
+        read it.
     """
+    mode = file_mode(path)?
+    if mode & 0o077 != 0:
+        raise IoError(
+            f"{path}: mode {mode:o}: it holds credentials, readable by its owner only (chmod 600)",
+        )
     var out: dict[str, str] = {}
     for raw in read_file(path)?.split("\n"):
         line = raw.trim()

@@ -424,7 +424,12 @@ def own_addresses() -> list[str]:
     returns: them, canonical.
     """
     var out: list[str] = []
-    match run_process(["ip", "-j", "addr"], timeout = 30.0):
+    # the fixed directories only: a root agent must not run a program
+    # planted in a `PATH` directory (as new_ctx's search path)
+    ip = tool_path("ip")
+    if ip == "":
+        return out
+    match run_process([ip, "-j", "addr"], timeout = 30.0):
         case Ok(r):
             if r.status == 0:
                 try:
@@ -467,8 +472,12 @@ def resolve(host: str) -> list[str]:
     if ip_family(host) != 0:
         return [canon_ip(host)]
     var out: list[str] = []
-    # pat gap 21: no name resolution in std.net
-    match run_process(["getent", "ahosts", host], timeout = 30.0):
+    # pat gap 21: no name resolution in std.net; getent looked up in
+    # the fixed directories only, as own_addresses's `ip`
+    getent = tool_path("getent")
+    if getent == "":
+        return out
+    match run_process([getent, "ahosts", host], timeout = 30.0):
         case Ok(r):
             if r.status == 0:
                 for line in r.out.split("\n"):

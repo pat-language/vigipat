@@ -193,13 +193,26 @@ class Ctx:
 def new_ctx() -> Ctx:
     """The context of a collection on this machine.
 
-    returns: a context with no errors, its search path set.
+    returns: a context with no errors, its search path set. As root
+        only the fixed directories are searched, never `PATH`: a
+        directory of `PATH` writable by another user would let that
+        user plant a program the agent would run as root (std.fs's
+        `stat` gives no owner to vet a `PATH` directory with, so none
+        is trusted). The fixed directories cover the systemd unit's
+        short `PATH` and the standard Linux and FreeBSD layouts; a
+        tool outside them is reported not installed. Without root,
+        `PATH` comes first, as before.
     """
+    root = getuid() == 0
     var dirs: list[str] = []
+    if root:
+        for d in EXTRA_PATH:
+            dirs.append(d)
+        return Ctx([], true, move dirs)
     for d in env_var("PATH").unwrap_or("").split(":"):
         if d != "" and d not in dirs:
             dirs.append(d)
     for d in EXTRA_PATH:
         if d not in dirs:
             dirs.append(d)
-    return Ctx([], getuid() == 0, move dirs)
+    return Ctx([], false, move dirs)
