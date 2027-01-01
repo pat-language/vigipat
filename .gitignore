@@ -2,3 +2,6 @@ target/
 build/
 tmp/
 .DS_Store
+# the release signing key never enters the repo; only its public half does
+keys/*
+!keys/release.pub

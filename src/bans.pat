@@ -415,11 +415,13 @@ def put_unban(xs: var list[Unban], addr: str, until: float, why: str):
     """Lift an address's local bans until a time (a later one kept).
 
     xs: the local bans lifted.
-    addr: the address.
+    addr: the address; not an address, nothing is stored.
     until: until when.
     why: why.
     """
     a = canon_ip(addr)
+    if a == "":
+        return
     for i, x in enumerate(xs):
         if x.addr == a:
             if until > x.until:

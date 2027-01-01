@@ -757,11 +757,16 @@ def may_ack(a: Alert, user: str, ack_users: list[str]) -> bool:
     user: the user's e-mail.
     ack_users: who may acknowledge the CRITICAL vulnerability alerts
         (no one when empty: default-deny).
-    returns: true when the user may.
+    returns: true when the user may. The case is ignored, as in
+        `dashboard_refusal`: an e-mail's case must not decide an
+        acknowledgement.
     """
-    if a.source == "event":
-        return user in a.users
-    return user in ack_users
+    u = user.lower()
+    allowed = a.users.clone() if a.source == "event" else ack_users.clone()
+    for x in allowed:
+        if x.lower() == u:
+            return true
+    return false
 
 def acknowledge(
     st: var AlertState,

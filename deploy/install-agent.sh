@@ -61,12 +61,14 @@ fi
 name=$(ssh ${SSH_OPTS:-} "$host" hostname -s)
 valid_name "$name" || { echo "install-agent: the host's name '$name' is not valid (letters, digits, '-', '.', '_'): refusing to continue" >&2; exit 2; }
 echo "install-agent: $host is '$name' for the server"
-tmp=/tmp/vigipat-install.$$
 # shellcheck disable=SC2086
-ssh ${SSH_OPTS:-} "$host" "mkdir -m 700 $tmp"
+tmp=$(ssh ${SSH_OPTS:-} "$host" "mktemp -d /tmp/vigipat-install.XXXXXX")
 # shellcheck disable=SC2086
 scp -q ${SSH_OPTS:-} "$bin" "$ca" deploy/vigipat-agent.service deploy/vigipat-agent-prepare "$host:$tmp/"
-cat > "/tmp/agent.toml.$$" <<TOML
+# the agent's configuration, written to a private temporary file (mktemp:
+# a predictable /tmp name would let another local user read or replace it)
+agent_toml=$(mktemp /tmp/vigipat-agent.toml.XXXXXX)
+cat > "$agent_toml" <<TOML
 # vigipat agent (deploy/install-agent.sh)
 server = "$url"
 token_file = "/etc/vigipat/token"
@@ -78,8 +80,8 @@ heartbeat_hours = 24
 auto_update = true
 TOML
 # shellcheck disable=SC2086
-scp -q ${SSH_OPTS:-} "/tmp/agent.toml.$$" "$host:$tmp/agent.toml"
-rm -f "/tmp/agent.toml.$$"
+scp -q ${SSH_OPTS:-} "$agent_toml" "$host:$tmp/agent.toml"
+rm -f "$agent_toml"
 # shellcheck disable=SC2086
 ssh -t ${SSH_OPTS:-} "$host" "sudo sh -euc '
 install -d -m 755 /etc/vigipat

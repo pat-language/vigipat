@@ -512,6 +512,9 @@ def parse_config(text: str, path: str) -> Config throws ValueError:
     c.kev_url = str_of(feeds, "kev", c.kev_url)
     c.vuxml_url = str_of(feeds, "vuxml", c.vuxml_url)
     c.epss_url = str_of(feeds, "epss", c.epss_url)
+    feed_url(path, "kev", c.kev_url)
+    feed_url(path, "vuxml", c.vuxml_url)
+    feed_url(path, "epss", c.epss_url)
     levels = j.get("levels").unwrap_or(JsonObject({}))
     match levels.get("epss"):
         case Some(v):
@@ -799,6 +802,20 @@ def clock_of(j: Json, key: str, dflt: str, path: str) -> str throws ValueError:
     if clock_minutes(t) < 0:
         raise ValueError(f"{path}: {key} is a time HH:MM, not '{t}'")
     return t
+
+def feed_url(path: str, name: str, u: str) throws ValueError:
+    """Check a feed's URL: https only, when one is set.
+
+    path: the file, for messages.
+    name: the feed's key (`kev`, `vuxml`, `epss`).
+    u: the URL, "" when none is set.
+    throws ValueError: it is not an https URL. The feeds carry
+        vulnerability data and are fetched without a secret; a
+        cleartext http URL would let a network attacker choose the
+        data the server matches its machines against.
+    """
+    if u != "" and not u.starts_with("https://"):
+        raise ValueError(f"{path}: feeds.{name} is an https:// URL, not '{u}'")
 
 def clock_minutes(t: str) -> int:
     """The minutes after midnight of `HH:MM`.
