@@ -81,7 +81,7 @@ from jails import (
     local_ban_of_json,
 )
 from fail2ban import f2b_fleet
-from store import list_machines, read_profile, valid_host
+from store import list_machines, read_profile, valid_host, rate_ok
 from events import SecEvent
 from osv import jlist, jobj, jstr
 from text import words
@@ -350,6 +350,8 @@ def store_batch(
     body: Json,
     now: float,
     retention_days: float,
+    min_seconds: float = 0.0,
+    burst: float = 0.0,
 ) -> (str, int) throws IoError, ValueError:
     """Receive a batch of a machine's agent; once a day, its files
     past the retention are removed.
@@ -359,8 +361,12 @@ def store_batch(
     body: the batch.
     now: the time.
     retention_days: how long the events are kept.
-    returns: `stored` and the events kept, or `duplicate` and 0 for a
-        batch stored before.
+    min_seconds: the seconds per token of the rate limit's bucket, 0
+        for no limit; a novel batch when the bucket is empty is
+        refused, a duplicate never is (it stores nothing).
+    burst: the most tokens the bucket holds, 0 for no limit.
+    returns: `stored` and the events kept, `duplicate` and 0 for a
+        batch stored before, `refused` and 0 for one over the limit.
     throws IoError: a file cannot be read or written.
     throws ValueError: the batch is not valid.
     """
@@ -384,6 +390,13 @@ def store_batch(
     if st.reader == reader and seq <= st.last_seq:
         save_status(data, host, st)
         return ("duplicate", 0)
+    # a novel batch too soon after the last one stored is refused: an
+    # agent sends every minute at most, and one machine's token must
+    # not make the server store without bound. Duplicates are not
+    # counted: they store nothing, and a lost response's re-send must
+    # go through.
+    if min_seconds > 0.0 and burst > 0.0 and not rate_ok(data, host, "events", now, min_seconds, burst):
+        return ("refused", 0)
     var evs: list[LogEvent] = []
     for j in raw:
         e = clamp_time(log_event_of_json(j), now)

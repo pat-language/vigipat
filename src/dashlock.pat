@@ -7,6 +7,7 @@ no one: the dashboard must not lock itself out."""
 from std.json import Json, JsonInt, JsonFloat, JsonObject, json_loads, json_dumps
 from users import basic_credentials
 from logs import jget_int, jget_float
+from store import write_atomic
 
 # the failures counted within this window before a lockout
 FAIL_WINDOW = 600.0
@@ -97,8 +98,7 @@ def write_failures(data: str, fs: dict[str, Failure], now: float) throws IoError
         )
     makedirs(data + "/logs/_dashboard")?
     p = path_of(data)
-    write_file(p + ".new", json_dumps(JsonObject(move o)) + "\n")?
-    rename(p + ".new", p)?
+    write_atomic(p, json_dumps(JsonObject(move o)) + "\n")
 
 def locked(data: str, user: str, peer: str, now: float) -> bool:
     """Whether a name and an address are locked out.

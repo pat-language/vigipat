@@ -14,7 +14,7 @@ Every file is written beside its old copy and renamed over it; the
 history is appended to.
 """
 
-from std.json import Json, JsonNull, JsonInt, JsonStr, JsonArray, JsonObject, json_loads, json_dumps
+from std.json import Json, JsonNull, JsonInt, JsonFloat, JsonStr, JsonArray, JsonObject, json_loads, json_dumps
 from std.crypto import (
     random_bytes,
     sha256,
@@ -26,6 +26,7 @@ from std.crypto import (
 )
 from history import profile_changes
 from osv import jstr, jlist
+from logs import jget_float
 
 # a token: this prefix, then 32 random bytes in base64url
 TOKEN_PREFIX = "vgp_"
@@ -65,6 +66,97 @@ def write_atomic(path: str, text: str) throws IoError:
     write_file(path + ".new", text)?
     chmod(path + ".new", 0o600)?
     rename(path + ".new", path)?
+
+# the most bytes an audit log that nothing but an operator reads grows
+# to before append_capped rewrites it with its newer half
+EVENTS_LOG_CAP = 33554432
+HISTORY_LOG_CAP = 8388608
+
+def append_capped(path: str, text: str, cap: int) throws IoError:
+    """Append text to a log file, bound to `cap` bytes: past the cap
+    the file is rewritten with its newer half only, so an audit log
+    cannot fill the disk (`events.jsonl`, a machine's `history.jsonl`:
+    the software never reads them, an operator does).
+
+    path: the file.
+    text: the lines to append, newlines included.
+    cap: the most bytes the file may hold before a rewrite.
+    throws IoError: a file cannot be read or written.
+    """
+    if file_size(path).unwrap_or(0) > cap:
+        var t = read_file(path).unwrap_or("")
+        var ls = t.split("\n")
+        var half = len(ls) / 2
+        var tail: list[str] = []
+        for i in range(len(ls)):
+            if i >= half:
+                tail.append(ls[i])
+        write_atomic(path, "\n".join(tail))
+    var f = open(path, "a")?
+    f.write(text)?
+    f.close()
+
+# the post rate limit of one machine, per kind, as a token bucket:
+# each accepted post spends a token, the bucket refills one token every
+# RATE_*_SECONDS up to RATE_*_BURST. A burst passes (an install's two
+# profiles, a retry after a refusal), a sustained flood is bounded: an
+# agent collects and sends a profile at most once a minute
+# (interval_minutes is 1 at least) and a batch of events at most once
+# a minute.
+RATE_PROFILE_SECONDS = 60.0
+RATE_PROFILE_BURST = 2.0
+RATE_EVENTS_SECONDS = 10.0
+RATE_EVENTS_BURST = 6.0
+
+def rate_ok(data: str, host: str, kind: str, now: float, refill_seconds: float, burst: float) -> bool:
+    """Whether a machine's post is accepted now, by a token bucket:
+    each accepted post spends a token, the bucket refills one token
+    every `refill_seconds` up to `burst`. The bucket is kept in
+    `<data>/machines/<host>/rate.json`; a state that cannot be read or
+    written lets the post through, so a file trouble never locks the
+    agents out.
+
+    data: the data directory.
+    host: the machine, from its token.
+    kind: `profile` or `events`.
+    now: the time.
+    refill_seconds: the seconds per token refilled.
+    burst: the most tokens the bucket holds.
+    returns: true to accept, the token then spent; false when the
+        bucket is empty, the refilled bucket then written back.
+    """
+    p = machine_dir(data, host) + "/rate.json"
+    var buckets: dict[str, Json] = {}
+    if exists(p):
+        try:
+            buckets = json_loads(read_file(p).unwrap_or("")).as_dict().unwrap_or({})
+        except ValueError as e:
+            buckets = {}
+    var tokens = burst
+    var at = now
+    match buckets.get(kind):
+        case Some(v):
+            tokens = jget_float(v, "tokens", burst)
+            at = jget_float(v, "at", now)
+        case None:
+            pass
+    var refill = now - at
+    if refill < 0.0:
+        refill = 0.0
+    tokens = min(burst, tokens + refill / refill_seconds)
+    at = now
+    var ok = tokens >= 1.0
+    if ok:
+        tokens -= 1.0
+    buckets[kind] = JsonObject({"tokens": JsonFloat(tokens), "at": JsonFloat(at)})
+    try:
+        makedirs(machine_dir(data, host))?
+        write_file(p + ".new", json_dumps(JsonObject(move buckets)) + "\n")?
+        chmod(p + ".new", 0o600)?
+        rename(p + ".new", p)?
+    except IoError as e:
+        eprint(f"vigipat server: rate: {e.message()}")
+    return ok
 
 def now_iso() -> str:
     """The time now, in UTC.
@@ -258,7 +350,6 @@ def store_profile(data: str, host: str, profile: Json) -> list[str] throws IoErr
     received = now_iso()
     ident = profile.get("identity").unwrap_or(JsonNull)
     if len(changes) > 0:
-        var f = open(dir + "/history.jsonl", "a")?
         line = JsonObject(
             {
                 "received": JsonStr(received),
@@ -266,8 +357,7 @@ def store_profile(data: str, host: str, profile: Json) -> list[str] throws IoErr
                 "changes": JsonArray([JsonStr(c) for c in changes]),
             },
         )
-        f.write(json_dumps(line) + "\n")?
-        f.close()
+        append_capped(dir + "/history.jsonl", json_dumps(line) + "\n", HISTORY_LOG_CAP)
     write_atomic(dir + "/profile.json", json_dumps(profile) + "\n")
     seen = JsonObject(
         {

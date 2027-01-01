@@ -52,6 +52,7 @@ from http import (
     form_values,
 )
 from store import read_tokens, authenticate, store_profile, list_machines, valid_host
+from store import append_capped, rate_ok, EVENTS_LOG_CAP, RATE_PROFILE_SECONDS, RATE_PROFILE_BURST, RATE_EVENTS_SECONDS, RATE_EVENTS_BURST
 from users import Login, login_of, server_secret, csrf_token, csrf_ok, day_of, read_users, set_zulip
 from dashlock import locked, count_failure, clear_failures, attempted_name
 from alerts import load_state, save_state, AckResult, ack_from_dashboard, MAX_ACK_RANGE
@@ -157,15 +158,14 @@ def mark_pending(data: str, host: str, events: list[Json]) throws IoError:
     """
     d = pending_dir(data)
     makedirs(d)?
-    var f = open(f"{d}/{host}.jsonl", "a")?
+    var text = ""
     for e in events:
-        f.write(json_dumps(e) + "\n")?
+        text += json_dumps(e) + "\n"
+    var f = open(f"{d}/{host}.jsonl", "a")?
+    f.write(text)?
     f.close()
     if len(events) > 0:
-        var g = open(data + "/events.jsonl", "a")?
-        for e in events:
-            g.write(json_dumps(e) + "\n")?
-        g.close()
+        append_capped(data + "/events.jsonl", text, EVENTS_LOG_CAP)
 
 def post_profile(site: Site, req: Request) -> Response:
     """Receive a profile.
@@ -200,6 +200,10 @@ def post_profile(site: Site, req: Request) -> Response:
     schema = profile.get("schema").unwrap_or(JsonInt(0)).as_int().unwrap_or(0)
     if schema != PROFILE_SCHEMA:
         return error(400, f"profile schema {schema}: this server reads schema {PROFILE_SCHEMA}")
+    # the rate limit counts the posts that would be stored, not the
+    # bodies refused above: a malformed body must not burn the budget
+    if not rate_ok(data, host, "profile", now_s(), RATE_PROFILE_SECONDS, RATE_PROFILE_BURST):
+        return error(429, "a profile every minute at most: try again later")
     try:
         old = read_profile(data, host)
         changes = store_profile(data, host, profile)
@@ -265,7 +269,17 @@ def post_events(site: Site, req: Request) -> Response:
         return error(400, "the body is not JSON: " + e.message())
     seq = body.get("seq").unwrap_or(JsonInt(0)).as_int().unwrap_or(0)
     try:
-        outcome, n = store_batch(site.data, host, body, now_s(), site.config.attacks.retention_days)
+        outcome, n = store_batch(
+            site.data,
+            host,
+            body,
+            now_s(),
+            site.config.attacks.retention_days,
+            RATE_EVENTS_SECONDS,
+            RATE_EVENTS_BURST,
+        )
+        if outcome == "refused":
+            return error(429, "a batch every ten seconds at most: try again later")
         if n > 0:
             eprint(f"vigipat server: events from {host}: batch {seq}, {n} events")
         return json_response(

@@ -31,6 +31,7 @@ from std.task import spawn_blocking
 from config import Config
 from conn import plain_stream, tls_stream
 from web import Site, serve_conn, pending_dir, take_ack_replies
+from store import append_capped, EVENTS_LOG_CAP
 from settings import effective_config, take_reassess
 from report import MachineReport, assess_machines
 from feeds import fetch_feeds, load_feeds
@@ -126,14 +127,17 @@ async def serve_quietly_tls(site: Site, c: own TlsConn, name: str):
             log(f"{name}: {e.message()}")
 
 async def accept_plain(site: Site, l: Listener) throws IoError:
-    """Accept plain connections, each served in a task of its own.
+    """Accept plain connections, each served in a task of its own,
+    which `CONN_TIMEOUT` cuts off like the TLS ones: a client that
+    stays silent holds only its own task.
 
     site: the server.
     l: the listener.
     throws IoError: accepting failed.
     """
     while true:
-        c = await l.accept()
+        var c = await l.accept()
+        c.set_timeout(CONN_TIMEOUT)
         spawn_local(serve_quietly_plain(site, move c)).detach()
 
 async def accept_tls(site: Site, l: TlsListener, name: str) throws IoError:
@@ -442,16 +446,17 @@ async def scheduler(site: Site, z: Option[Zulip], smtp: Option[Smtp]):
 # ---- the Microsoft 365 connector ----------------------------------------------------------
 
 def keep_events(data: str, evs: list[SecEvent]) throws IoError:
-    """Append events to `<data>/events.jsonl`.
+    """Append events to `<data>/events.jsonl`, bound to `EVENTS_LOG_CAP`
+    bytes (append_capped).
 
     data: the data directory.
     evs: the events.
     throws IoError: the file cannot be written.
     """
-    var f = open(data + "/events.jsonl", "a")?
+    var text = ""
     for e in evs:
-        f.write(json_dumps(event_json(e)) + "\n")?
-    f.close()
+        text += json_dumps(event_json(e)) + "\n"
+    append_capped(data + "/events.jsonl", text, EVENTS_LOG_CAP)
 
 async def m365_step(
     site: Site,
