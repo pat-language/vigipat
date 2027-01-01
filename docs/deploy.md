@@ -386,12 +386,50 @@ and `ProtectHome=read-only` (the authorized keys are read in the
 homes), `StateDirectory=vigipat-agent` the only writable place,
 `NoNewPrivileges`, `PrivateTmp`. It leaves the capabilities and /proc
 as they are: `ss -p` needs CAP_SYS_PTRACE and every process visible,
-`nft` and iptables CAP_NET_ADMIN and AF_NETLINK (keep `RestrictAddressFamilies`
-and `CapabilityBoundingSet` unset); `fail2ban-client` connects to
+`nft` and iptables CAP_NET_ADMIN (`CapabilityBoundingSet` stays
+unset); `fail2ban-client` connects to
 fail2ban's socket in /run, allowed on a read-only mount. iptables' legacy backend locks
 /run/xtables.lock: the unit makes it writable when it exists. Connecting to /run/docker.sock is allowed on a
 read-only mount. The installer's sandboxed collection checks this on
 each machine; it could not be run from here.
+
+Beyond that, applied and tested on a machine (the collect comparison
+and a ban applied then withdrawn, docs/logs.md):
+
+- `ProtectKernelTunables`, `ProtectKernelModules`,
+  `ProtectControlGroups`, `LockPersonality`, `RestrictSUIDSGID`: the
+  agent only reads sysctls, never loads a module, never writes cgroups.
+  `ProtectKernelModules` blocks the module syscalls and drops
+  CAP_SYS_MODULE; it cannot block the kernel's own on-demand loading
+  (`request_module` runs the modprobe helper outside the unit's seccomp
+  filter, and blocking that needs kernel LSM support systemd does not
+  have), so nft's expression modules and ipset's set types still load
+  when the bans first use them after a reboot. No preload unit is
+  needed.
+- `RestrictNamespaces=yes`: the agent never creates a namespace.
+- `RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK`: its
+  sockets are the journal's and docker's (unix), the server's (inet)
+  and the firewall tools' (netlink).
+- `PrivateDevices=yes`: the probes read no device but the basic ones
+  it keeps (only the interactive password reader opens /dev/tty, and
+  it is not the service).
+- `UMask=0077`: the state files are mode 600.
+
+Considered and left out, with the reason:
+
+- `CapabilityBoundingSet`: an allowlist would have to name every
+  capability every probe tool may need on every distribution
+  (CAP_SYS_PTRACE for `ss -p` and /proc/<pid>, CAP_NET_ADMIN for the
+  bans, CAP_DAC_OVERRIDE for the reads, ...); one missing there breaks
+  a probe subtly, on one machine only.
+- `SystemCallFilter`: the unit execs many tools (nft, iptables,
+  journalctl, docker, systemctl, ...), each with its own syscalls; an
+  allowlist cannot cover them all, and a denylist (`@mount`,
+  `@privileged`) risks the same subtle breakage.
+- FreeBSD and OPNsense have no systemd: the agent there runs as root
+  without this sandbox. The bans are off there by default
+  (docs/logs.md), which removes the most sensitive part; a jail or
+  capsicum around the agent is future work.
 
 ## Commands
 

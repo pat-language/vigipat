@@ -108,7 +108,7 @@ fi
 # shellcheck disable=SC2086
 ssh -t ${SSH_OPTS:-} "$host" "sudo sh -euc '
 /usr/local/bin/vigipat collect --compact > /tmp/vigipat-free.json
-systemd-run --quiet --wait --pipe --collect -p ProtectSystem=strict -p ProtectHome=read-only -p NoNewPrivileges=yes -p PrivateTmp=yes /usr/local/bin/vigipat collect --compact > /tmp/vigipat-sandbox.json
+systemd-run --quiet --wait --pipe --collect -p ProtectSystem=strict -p ProtectHome=read-only -p NoNewPrivileges=yes -p PrivateTmp=yes -p ProtectKernelTunables=yes -p ProtectKernelModules=yes -p ProtectControlGroups=yes -p LockPersonality=yes -p RestrictSUIDSGID=yes -p UMask=0077 -p RestrictNamespaces=yes -p \"RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK\" -p PrivateDevices=yes /usr/local/bin/vigipat collect --compact > /tmp/vigipat-sandbox.json
 for f in free sandbox; do printf \"%s: \" \$f; grep -o \"\\\"errors\\\": *\\[.*\\]\" /tmp/vigipat-\$f.json | head -c 600; echo; done
 if [ \"\$(grep -o \"\\\"errors\\\": *\\[.*\\]\" /tmp/vigipat-free.json)\" != \"\$(grep -o \"\\\"errors\\\": *\\[.*\\]\" /tmp/vigipat-sandbox.json)\" ]; then echo \"install-agent: the hardening changes what the probes see (above)\"; fi
 rm -f /tmp/vigipat-free.json /tmp/vigipat-sandbox.json

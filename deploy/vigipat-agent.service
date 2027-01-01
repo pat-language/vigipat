@@ -41,6 +41,14 @@ ProtectKernelModules=yes
 ProtectControlGroups=yes
 LockPersonality=yes
 RestrictSUIDSGID=yes
+# the agent never creates a namespace, and its sockets are unix (the
+# journal, docker), inet (the server) and netlink (nft, ipset, iptables:
+# the bans); tested on a machine with the collect comparison and a ban
+# applied and withdrawn (docs/deploy.md)
+RestrictNamespaces=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+# the probes read no device but the basic ones PrivateDevices keeps
+PrivateDevices=yes
 # state files (profiles, positions, bans) are mode 600
 UMask=0077
 Nice=10
