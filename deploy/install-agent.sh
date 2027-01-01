@@ -3,6 +3,10 @@
 #
 #     deploy/install-agent.sh HOST [--new-token]
 #
+# HOST is a plain host name (letters, digits, '-', '.', '_'), not
+# user@host: it is validated before it is interpolated into remote
+# commands (valid_name below).
+#
 # - copies the x86_64 Linux build (made first if missing) to
 #   /usr/local/bin/vigipat;
 # - writes /etc/vigipat/agent.toml (the server's URL, the token and CA
@@ -19,17 +23,17 @@
 #   starts the service.
 #
 # Settings, from the environment:
-#   VIGIPAT_URL         the server's URL (https://vigipat-server.example.org:8443)
+#   VIGIPAT_URL         the server's URL, required (https://vigipat-server.example.org:8443)
 #   VIGIPAT_CA          the private CA's certificate, a local file (tmp/ca.pem)
-#   VIGIPAT_SERVER_SSH  the server's ssh name (vigipat-server)
+#   VIGIPAT_SERVER_SSH  the server's ssh name, required (vigipat-server)
 #   VIGIPAT_SERVER_CONF the server's configuration (/etc/vigipat/server.toml)
 #   SSH_OPTS            options for ssh and scp to HOST (`-J bastion`); the server is reached directly
 set -eu
 host=${1:?usage: deploy/install-agent.sh HOST [--new-token]}
 new_token=${2:-}
-url=${VIGIPAT_URL:-https://vigipat-server.example.org:8443}
+url=${VIGIPAT_URL:?set VIGIPAT_URL to the server URL (https://vigipat-server.example.org:8443)}
 ca=${VIGIPAT_CA:-tmp/ca.pem}
-server_ssh=${VIGIPAT_SERVER_SSH:-vigipat-server}
+server_ssh=${VIGIPAT_SERVER_SSH:?set VIGIPAT_SERVER_SSH to the server ssh name}
 server_conf=${VIGIPAT_SERVER_CONF:-/etc/vigipat/server.toml}
 
 # a name the server accepts (src/store.pat valid_host): letters, digits,

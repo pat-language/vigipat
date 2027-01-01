@@ -13,7 +13,7 @@
 # agent never sees a manifest without its binary.
 set -eu
 key=${VIGIPAT_RELEASE_KEY:-$HOME/.config/vigipat/release.key}
-server_ssh=${VIGIPAT_SERVER_SSH:-vigipat-server}
+server_ssh=${VIGIPAT_SERVER_SSH:?set VIGIPAT_SERVER_SSH to the server ssh name}
 cd "$(dirname "$0")/.."
 oses=${*:-linux freebsd}
 [ -x target/release/vigipat ] || { echo "publish-release: build first: pat build --release" >&2; exit 2; }

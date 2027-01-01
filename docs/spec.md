@@ -1,7 +1,8 @@
 # vigipat: specification
 
-vigipat watches Example Org's servers for security issues and replaces Wazuh. It
-raises few alerts, and each alert it raises is one a person must act on.
+vigipat watches a fleet of servers for security issues, in the manner of
+Wazuh but focused. It raises few alerts, and each alert it raises is one a
+person must act on.
 It is written in pat. One binary runs as the agent on each server and as
 the server on vigipat-server.
 
@@ -99,8 +100,8 @@ only.
 - **FreeBSD VuXML** for edge1.example.org (OPNsense), through `pkg audit`.
 - **Mitigation rules**, written by hand for the few issues that deserve a
   CRITICAL: preconditions, the mitigation, and the check that it is in
-  place. Claude drafts them from the advisories (the oss-security list and
-  KEV additions serve as early warning); a person validates them.
+  place. A person drafts and validates them from the advisories (the
+  oss-security list and KEV additions serve as early warning).
 
 ## Channels
 
@@ -150,25 +151,6 @@ only.
 
 A fleet of Linux servers (Ubuntu, Debian, AlmaLinux) and an OPNsense
 firewall on FreeBSD.
-
-## Plan
-
-1. An HTTPS client in pat (needed by the server's feeds and the agents).
-2. The agent: profile and packages, Linux.
-3. The server: ingestion, the feeds, the levels.
-4. Zulip alerts and the ACKNOWLEDGE flow.
-5. The dashboard.
-6. Self-update.
-7. Microsoft 365 connector.
-8. pat cross target x86_64-unknown-freebsd; the agent on OPNsense.
-9. Logs: the agent's rules, the server's correlation, the attack
-   alerts, the bans.
-
-## Open
-
-- Which group may acknowledge.
-- The exposure of each machine that the agent cannot see (behind the VPN,
-  reachable through bastion only): declared in the server's configuration.
 
 ## Trust model: the agent and the bans
 

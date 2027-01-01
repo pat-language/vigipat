@@ -392,7 +392,7 @@ def user_command(c: Config, rest: list[str]) -> int throws IoError, ValueError:
     if len(rest) == 1 and rest[0] == "list":
         users = read_users(c.data)
         if len(users) == 0:
-            print(f"no user: the dashboard's shared password_hash logs in, with every permission")
+            print(f"no user: the dashboard's shared password_hash logs in, with the view permission only")
         for u in users:
             print(
                 f"{u.name}  {",".join(u.can)}  {u.created}" + (f"  zulip {u.zulip}" if u.zulip != "" else ""),

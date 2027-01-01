@@ -95,9 +95,9 @@ An `[[acknowledge]]` rule matches events by kind, optionally by machine
 the users who may acknowledge (Zulip e-mails) and a delay. The first
 rule that matches posts the event.
 
-**Acknowledging.** An allowed user adds a reaction to the alert's
-message (only the `ack_emoji` reaction, when set), replies quoting it, or writes
-`ack A12` anywhere on the stream. The server reads the stream's events
+**Acknowledging.** An allowed user adds the `ack_emoji` reaction to the
+alert's message (when `ack_emoji` is empty, no reaction acknowledges),
+replies quoting it, or writes `ack A12` anywhere on the stream. The server reads the stream's events
 through a Zulip event queue (`POST /api/v1/register`, then `GET
 /api/v1/events` long-polled), records who and when, and answers in the
 topic: `[A12] acquitté par Alice.` A user who may not: `[A12] Mallory ne

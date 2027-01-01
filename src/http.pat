@@ -1,7 +1,7 @@
 """HTTP/1.1 for the server: a request reader with caps on the head, the
 headers and the body, a response writer, and the URL and form helpers.
-Taken from kemenn's `http.pat` (itself derived from patapi's), reading
-bytes so that a character cut between two reads stays whole.
+Derived from patapi's `http.pat`, reading bytes so that a character cut
+between two reads stays whole.
 
 The server reads plain HTTP on the loopback or TLS itself
 (`tls_listen`), from a `Stream`. The reader takes Content-Length

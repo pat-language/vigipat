@@ -1,7 +1,7 @@
 # What vigipat needed from pat
 
 Each entry says what vigipat needed from pat and where it stands. vigipat
-is built and checked with pat main at 2a77b5c (pat.toml); a fixed gap
+is built and checked with pat main at 46f796e (pat.toml); a fixed gap
 names the pat commit that fixed it. A workaround still in the code is
 marked `# pat gap N`.
 
@@ -23,7 +23,12 @@ marked `# pat gap N`.
 | 14. Generating keys and certificates | open |
 | 15. Heap corruption in a connection's task | fixed, ca53c0b (pat bug #69) |
 | 16. Embedding a file in the binary | fixed, 2a77b5c |
-| 17. A time limit on a plain TCP connection | open |
+| 17. A time limit on a plain TCP connection | fixed, 4d2284b |
+| 18. The running program's path and pid | fixed, 022a96e |
+| 19. Is stdin a terminal; reading a password | open |
+| 20. A file's identity (inode, device) | open |
+| 21. Resolving a host name | open |
+| 22. Reading an SQLite database | open |
 
 ## 1. Reading a symbolic link — fixed, efde2d4
 
@@ -137,24 +142,25 @@ list in tmp/gap15/packages.json (kept out of the repository).
 `embed_str("../assets/logo/vigipat-white.svg")` (src/dashboard.pat):
 the dashboard's logo is read when vigipat is compiled.
 
-## 17. A time limit on a plain TCP connection — open
+## 17. A time limit on a plain TCP connection — fixed, 4d2284b
 
-`TlsConn` has `set_timeout`; `Conn` has none, so a read on a plain
-connection waits for ever. SMTP on port 587 speaks in clear until
+`TlsConn` had `set_timeout`; `Conn` had none, so a read on a plain
+connection waited for ever. SMTP on port 587 speaks in clear until
 STARTTLS: a server that accepts and then stays silent holds the
 greeting's read. vigipat sends each escalation e-mail in a task of its
 own (src/server.pat, `deliver`, `# pat gap 17`), so such a server holds
 that task only, and the TLS part of the exchange has its 60 s limit.
-Wanted: `Conn.set_timeout(seconds)`, as `TlsConn`'s.
+Fixed in 0.7.11: `Conn.set_timeout(seconds)`, kept across `tls_upgrade`
+(pat ISSUES #84); the task-per-mail workaround can go.
 
-## 18. The running program's path and pid — open
+## 18. The running program's path and pid — fixed, 022a96e
 
 The agent replaces its own binary only when it runs the installed one.
 Linux gives the path as /proc/self/exe; FreeBSD (OPNsense) mounts no
 /proc. vigipat asks `procstat -b` about the parent of a `sh -c` it
-starts (src/agent.pat, `self_exe`). Wanted: `current_exe()` (Linux
-/proc/self/exe, macOS `_NSGetExecutablePath`, FreeBSD
-`KERN_PROC_PATHNAME`) and `getpid()`.
+starts (src/agent.pat, `self_exe`). Fixed in 0.7.11: `process.exe_path()`
+(the running executable's absolute path, links resolved) and
+`process.getpid()`; the `procstat` workaround can go.
 
 ## 19. Is stdin a terminal; reading a password — open
 

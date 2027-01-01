@@ -306,6 +306,14 @@ The agents update themselves from releases signed by a key that never
 leaves the machine that builds them: whoever controls the server can
 withhold a release, not give the agents a binary of their own.
 
+**Building vigipat for your own machines:** make your own release key
+first (`vigipat release keygen --key <your key file>`) and put its public
+half in `keys/release.pub` *before* building. An agent accepts only
+releases signed by the key built into it: with this repository's
+`keys/release.pub`, your agents would accept releases signed by our key
+and refuse yours. Do not change this repository's `keys/release.pub`
+itself: the fleet it serves relies on it.
+
 ```sh
 vigipat release keygen --key ~/.config/vigipat/release.key   # once; prints the public key for keys/release.pub
 pat build --release --target x86_64-linux && pat build --release

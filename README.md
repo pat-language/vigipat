@@ -2,8 +2,8 @@
 
 <img src="assets/logo/vigipat-green-two-tone.svg" alt="vigipat" width="320">
 
-vigipat watches Example Org's servers for security issues and replaces Wazuh
-(docs/spec.md). One binary is the agent and the server. The agent's
+vigipat watches a fleet of servers for security issues, in the manner of
+Wazuh but focused (docs/spec.md). One binary is the agent and the server. The agent's
 collector, `vigipat collect`, prints the machine's exposure profile as
 one JSON document (docs/profile.md). The server receives the profiles,
 loads the vulnerability feeds and gives each vulnerability its level on
@@ -113,3 +113,14 @@ machines and addresses.
 ## Credits
 
 Logo by Benjamin Duplan (`assets/logo/`).
+
+## License
+
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+  <http://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or
+  <http://opensource.org/licenses/MIT>)
+
+The logo, by Benjamin Duplan (`assets/logo/`), is under the same licence.

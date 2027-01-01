@@ -18,7 +18,7 @@ linux) out=${2:-$HOME/vigipat-agent.tar.gz} ;;
 freebsd) out=${2:-$HOME/vigipat-agent-freebsd.tar.gz} ;;
 *) echo "make-bundle: linux or freebsd, not '$os'" >&2; exit 2 ;;
 esac
-url=${VIGIPAT_URL:-https://vigipat-server.example.org:8443}
+url=${VIGIPAT_URL:?set VIGIPAT_URL to the server URL (https://vigipat-server.example.org:8443)}
 ca=${VIGIPAT_CA:-tmp/ca.pem}
 cd "$(dirname "$0")/.."
 if [ "$os" = freebsd ]; then
