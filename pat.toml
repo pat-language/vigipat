@@ -1,0 +1,12 @@
+[package]
+name = "vigipat"
+entry = "src/main.pat"
+description = "A security monitor for a fleet of Linux servers: the agent and the server"
+
+# the oldest pat release vigipat builds with, and the pat commit it is
+# built and checked with
+[pat]
+version = "0.7.11"
+commit = "46f796e"
+
+[dependencies]

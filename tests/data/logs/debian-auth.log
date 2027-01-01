@@ -1,0 +1,18 @@
+2026-12-20T10:11:12.123456+01:00 deb12 sshd[2001]: Failed password for root from 203.0.113.50 port 40022 ssh2
+2026-12-20T10:11:15.000000+01:00 deb12 sshd[2001]: error: maximum authentication attempts exceeded for root from 203.0.113.50 port 40022 ssh2 [preauth]
+2026-12-20T10:11:16.000000+01:00 deb12 sshd[2001]: Disconnecting authenticating user root 203.0.113.50 port 40022: Too many authentication failures [preauth]
+2026-12-20T10:12:00.000000+01:00 deb12 sshd[2050]: Connection closed by authenticating user admin 203.0.113.51 port 50100 [preauth]
+2026-12-20T10:12:30.000000+01:00 deb12 sshd[2060]: Accepted password for root from 198.51.100.9 port 50200 ssh2
+2026-12-20T10:13:00.000000+01:00 deb12 sudo:      eve : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/eve ; USER=root ; COMMAND=/bin/bash
+2026-12-20T10:13:30.000000+01:00 deb12 su[2100]: FAILED SU (to root) eve on pts/1
+2026-12-20T10:14:00.000000+01:00 deb12 su[2100]: pam_unix(su:auth): authentication failure; logname=eve uid=1001 euid=0 tty=/dev/pts/1 ruser=eve rhost=  user=root
+2026-12-20T10:14:30.000000+01:00 deb12 passwd[2200]: pam_unix(passwd:chauthtok): password changed for eve
+2026-12-20T10:15:00.000000+01:00 deb12 usermod[2300]: add 'eve' to group 'sudo'
+2026-12-20T10:15:01.000000+01:00 deb12 userdel[2301]: delete user 'olduser'
+2026-12-20T10:15:02.000000+01:00 deb12 groupadd[2302]: group added to /etc/group: name=ops, GID=1010
+2026-12-20T10:15:02.000000+01:00 deb12 groupadd[2302]: new group: name=ops, GID=1010
+2026-12-20T10:16:00.000000+01:00 deb12 CRON[2400]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+2026-12-20T10:17:00.000000+01:00 deb12 sshd[3001]: Invalid user bob from 6.6.6.6 from 203.0.113.200 port 40022 ssh2
+2026-12-20T10:17:01.000000+01:00 deb12 sshd[3002]: Accepted password for admin from 6.6.6.6 from 203.0.113.201 port 40022 ssh2
+2026-12-20T10:17:02.000000+01:00 deb12 sshd[3003]: Failed password for eve from 6.6.6.6 from 203.0.113.202 port 40022 ssh2
+2026-12-20T10:17:03.000000+01:00 deb12 sshd[3004]: Connection closed by authenticating user bob from 6.6.6.6 203.0.113.203 port 40022 [preauth]

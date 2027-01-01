@@ -1,0 +1,20 @@
+#!/bin/sh
+# Run by vigipat-agent.service before the agent: puts the binary to run
+# in the state directory, where the agent replaces it with the signed
+# releases the server offers.
+# - a binary that cannot start goes back to the previous one;
+# - the installed /usr/local/bin/vigipat replaces it when it is a newer
+#   version (an update by hand), and seeds it at first.
+set -u
+b=/var/lib/vigipat-agent/bin
+mkdir -p -m 700 "$b"
+if [ -x "$b/vigipat" ] && ! "$b/vigipat" version >/dev/null 2>&1 && [ -x "$b/vigipat.prev" ]; then
+    echo "vigipat-agent-prepare: $b/vigipat does not start: back to the previous binary"
+    mv "$b/vigipat.prev" "$b/vigipat"
+fi
+v=$("$b/vigipat" version 2>/dev/null || echo 0)
+u=$(/usr/local/bin/vigipat version 2>/dev/null || echo 0)
+if [ "$(printf '%s\n%s\n' "$v" "$u" | sort -V | tail -1)" != "$v" ]; then
+    echo "vigipat-agent-prepare: installing /usr/local/bin/vigipat $u (was $v)"
+    install -m 755 /usr/local/bin/vigipat "$b/vigipat.new" && mv "$b/vigipat.new" "$b/vigipat"
+fi

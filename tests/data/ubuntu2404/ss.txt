@@ -1,0 +1,12 @@
+udp   UNCONN 0      0                         127.0.0.54:53            0.0.0.0:*    users:(("systemd-resolve",pid=598,fd=16))
+udp   UNCONN 0      0                      127.0.0.53%lo:53            0.0.0.0:*    users:(("systemd-resolve",pid=598,fd=14))
+udp   UNCONN 0      0                  10.0.0.5%enp1s0:68            0.0.0.0:*    users:(("systemd-network",pid=571,fd=23))
+udp   UNCONN 0      0                            0.0.0.0:51820         0.0.0.0:*
+udp   UNCONN 0      0     [fe80::5054:ff:fe3a:1b2c]%enp1s0:546            [::]:*    users:(("systemd-network",pid=571,fd=24))
+tcp   LISTEN 0      4096                   127.0.0.53%lo:53            0.0.0.0:*    users:(("systemd-resolve",pid=598,fd=15))
+tcp   LISTEN 0      4096                         0.0.0.0:22            0.0.0.0:*    users:(("sshd",pid=1021,fd=3),("systemd",pid=1,fd=126))
+tcp   LISTEN 0      511                          0.0.0.0:443           0.0.0.0:*    users:(("nginx",pid=1180,fd=6),("nginx",pid=1179,fd=6),("nginx",pid=1178,fd=6))
+tcp   LISTEN 0      200                        127.0.0.1:5432          0.0.0.0:*    users:(("postgres",pid=1102,fd=6))
+tcp   LISTEN 0      4096                            [::]:22               [::]:*    users:(("sshd",pid=1021,fd=4),("systemd",pid=1,fd=127))
+tcp   LISTEN 0      4096                           [::1]:631              [::]:*    users:(("cupsd",pid=1300,fd=7))
+tcp   LISTEN 0      4096                               *:9100                *:*    users:(("node_exporter",pid=900,fd=3))

@@ -1,0 +1,21 @@
+# /etc/ssh/sshd_config, its Include of sshd_config.d/*.conf expanded
+
+# /etc/ssh/sshd_config.d/10-hardening.conf
+PasswordAuthentication no
+PermitRootLogin prohibit-password
+#Port 22
+Port 2222
+Port 22
+KbdInteractiveAuthentication no
+UsePAM yes
+PasswordAuthentication yes
+X11Forwarding yes
+PrintMotd no
+AcceptEnv LANG LC_*
+AllowUsers alice bob
+AllowUsers carol
+Subsystem	sftp	/usr/lib/openssh/sftp-server
+
+Match User backup
+	PasswordAuthentication yes
+	PermitRootLogin yes

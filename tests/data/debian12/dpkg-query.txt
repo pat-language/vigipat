@@ -1,0 +1,6 @@
+libc6	2.36-9+deb12u9	amd64	glibc	2.36-9+deb12u9	ii 
+linux-image-6.1.0-18-amd64	6.1.76-1	amd64	linux-signed-amd64	6.1.76+1	ii 
+linux-image-6.1.0-28-amd64	6.1.119-1	amd64	linux-signed-amd64	6.1.119+1	ii 
+linux-image-amd64	6.1.119-1	amd64	linux-signed-amd64	6.1.119+1	ii 
+openssh-server	1:9.2p1-2+deb12u3	amd64	openssh	1:9.2p1-2+deb12u3	ii 
+sudo	1.9.13p3-1+deb12u1	amd64	sudo	1.9.13p3-1+deb12u1	hi 

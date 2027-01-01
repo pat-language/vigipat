@@ -1,0 +1,1 @@
+{"schema_version": "1.6.0", "id": "DSA-9999-1", "related": ["CVE-2099-0002"], "affected": [{"package": {"name": "linux", "ecosystem": "Debian:12"}, "ranges": [{"type": "ECOSYSTEM", "events": [{"introduced": "0"}, {"fixed": "6.1.120-1"}]}]}]}

@@ -1,0 +1,5 @@
+<37>1 2026-12-20T10:50:00+01:00 edge1.example.org openvpn_server1 7001 - [meta sequenceId="1"] 203.0.113.80:51234 TLS Auth Error: Auth Username/Password verification failed for peer
+<37>1 2026-12-20T10:50:01+01:00 edge1.example.org openvpn_server1 7001 - [meta sequenceId="2"] carol/203.0.113.81:40000 SENT CONTROL [carol]: 'AUTH_FAILED' (status=1)
+<37>1 2026-12-20T10:50:05+01:00 edge1.example.org openvpn_server1 7001 - [meta sequenceId="3"] 198.51.100.40:41000 [dave] Peer Connection Initiated with [AF_INET]198.51.100.40:41000
+<37>1 2026-12-20T10:50:06+01:00 edge1.example.org openvpn_server1 7001 - [meta sequenceId="4"] dave/198.51.100.40:41000 MULTI_sva: pool returned IPv4=10.200.0.10, IPv6=(Not enabled)
+<37>1 2026-12-20T10:50:07+01:00 edge1.example.org openvpn_server1 7001 - [meta sequenceId="5"] 203.0.113.82:42000 VERIFY ERROR: depth=0, error=certificate has expired: CN=old

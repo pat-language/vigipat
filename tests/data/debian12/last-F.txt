@@ -1,0 +1,8 @@
+alice    pts/0        10.200.0.6         Tue Dec 15 09:12:01 2026 - Tue Dec 15 11:40:22 2026  (02:28)
+bob      pts/1        10.200.0.9         Wed Dec 16 14:03:44 2026   still logged in
+alice    pts/0        10.200.0.7         Thu Dec 10 08:00:00 2026 - Thu Dec 10 09:00:00 2026  (01:00)
+reboot   system boot  6.8.0-51-generic Tue Dec  1 10:00:00 2026   still running
+root     tty1         0.0.0.0          Wed Dec  2 10:05:00 2026 - Wed Dec  2 10:06:00 2026  (00:01)
+carol    pts/2        192.0.2.44       Thu Oct  1 08:00:00 2026 - Thu Oct  1 09:00:00 2026  (01:00)
+
+wtmp begins Tue Sep  1 00:00:01 2026

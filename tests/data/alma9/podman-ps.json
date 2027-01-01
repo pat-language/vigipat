@@ -1,0 +1,26 @@
+[
+  {
+    "AutoRemove": false,
+    "Command": ["redis-server"],
+    "CreatedAt": "2 weeks ago",
+    "Exited": false,
+    "Id": "5d2c7e9a1f3b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d",
+    "Image": "docker.io/library/redis:7.4",
+    "ImageID": "1a2b3c4d5e6f",
+    "IsInfra": false,
+    "Labels": null,
+    "Mounts": [],
+    "Names": ["cache"],
+    "Namespaces": {},
+    "Networks": ["podman"],
+    "Pid": 4242,
+    "Pod": "",
+    "PodName": "",
+    "Ports": [{"host_ip": "127.0.0.1", "container_port": 6379, "host_port": 6379, "range": 1, "protocol": "tcp"}, {"host_ip": "", "container_port": 8001, "host_port": 18001, "range": 1, "protocol": "tcp"}],
+    "Size": null,
+    "StartedAt": 1765000000,
+    "State": "running",
+    "Status": "Up 2 weeks",
+    "Created": 1764990000
+  }
+]

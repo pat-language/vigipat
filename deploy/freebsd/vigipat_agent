@@ -1,0 +1,26 @@
+#!/bin/sh
+#
+# vigipat's agent on FreeBSD and OPNsense (docs/deploy.md): daemon(8)
+# runs /usr/local/libexec/vigipat-agent-run, its output to syslog
+# (-f -S), and starts it again 10 s after it exits (the agent exits
+# after installing a new release).
+# Enable: sysrc -f /etc/rc.conf.d/vigipat_agent vigipat_agent_enable=YES
+#
+# PROVIDE: vigipat_agent
+# REQUIRE: LOGIN NETWORKING
+# KEYWORD: shutdown
+
+. /etc/rc.subr
+
+name=vigipat_agent
+rcvar=vigipat_agent_enable
+load_rc_config $name
+
+: ${vigipat_agent_enable:=NO}
+: ${vigipat_agent_config:=/usr/local/etc/vigipat/agent.toml}
+
+pidfile=/var/run/${name}.pid
+command=/usr/sbin/daemon
+command_args="-f -r -R 10 -P ${pidfile} -S -T vigipat-agent /usr/local/libexec/vigipat-agent-run ${vigipat_agent_config}"
+
+run_rc_command "$1"

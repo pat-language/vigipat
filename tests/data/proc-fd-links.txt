@@ -1,0 +1,8 @@
+/proc/1/fd/126 socket:[23001]
+/proc/1021/fd/3 socket:[23001]
+/proc/1021/fd/4 socket:[23003]
+/proc/598/fd/14 socket:[21632]
+/proc/598/fd/15 socket:[21633]
+/proc/598/fd/9 socket:[21580]
+/proc/598/fd/0 /dev/null
+/proc/598/fd/1 pipe:[99]

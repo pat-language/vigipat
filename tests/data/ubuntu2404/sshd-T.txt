@@ -1,0 +1,32 @@
+port 22
+addressfamily any
+listenaddress [::]:22
+listenaddress 0.0.0.0:22
+usepam yes
+logingracetime 120
+x11displayoffset 10
+maxauthtries 6
+maxsessions 10
+clientaliveinterval 0
+clientalivecountmax 3
+permitrootlogin without-password
+ignorerhosts yes
+ignoreuserknownhosts no
+hostbasedauthentication no
+hostbasedusesnamefrompacketonly no
+pubkeyauthentication yes
+kerberosauthentication no
+gssapiauthentication no
+passwordauthentication yes
+kbdinteractiveauthentication no
+printmotd no
+x11forwarding yes
+allowtcpforwarding yes
+gatewayports no
+permitemptypasswords no
+authorizedkeysfile .ssh/authorized_keys .ssh/authorized_keys2
+authorizedkeyscommand none
+allowusers alice
+allowusers bob@10.200.0.*
+allowgroups sshusers
+subsystem sftp /usr/lib/openssh/sftp-server

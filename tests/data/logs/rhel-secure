@@ -1,0 +1,7 @@
+Dec 20 10:20:01 app1 sshd[3001]: Invalid user test from 203.0.113.60 port 33000
+Dec 20 10:20:02 app1 sshd[3001]: Connection closed by invalid user test 203.0.113.60 port 33000 [preauth]
+Dec 20 10:20:05 app1 sshd[3002]: Failed keyboard-interactive/pam for alice from 203.0.113.61 port 33100 ssh2
+Dec 20 10:20:06 app1 sshd[3002]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.61  user=alice
+Dec 20 10:20:10 app1 sshd[3003]: Accepted publickey for alice from 198.51.100.30 port 33200 ssh2: RSA SHA256:xyz
+Dec 20 10:21:00 app1 cockpit-session[3100]: pam_unix(cockpit:auth): authentication failure; logname= uid=0 euid=0 tty= ruser= rhost=203.0.113.62  user=admin
+Dec 20 10:22:00 app1 sudo[3200]:   alice : 1 incorrect password attempt ; TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/id

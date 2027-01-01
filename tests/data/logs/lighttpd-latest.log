@@ -1,0 +1,2 @@
+<190>1 2026-12-20T11:30:00+01:00 edge1.example.org lighttpd 9001 - [meta sequenceId="1"] 203.0.113.120 edge1.example.org - [20/Dec/2026:11:30:00 +0100] "GET /phpmyadmin/ HTTP/1.1" 404 345 "-" "Mozilla/5.0"
+<190>1 2026-12-20T11:30:01+01:00 edge1.example.org lighttpd 9001 - [meta sequenceId="2"] 10.200.0.6 edge1.example.org - [20/Dec/2026:11:30:01 +0100] "GET /ui/dashboard HTTP/1.1" 200 9000 "-" "Mozilla/5.0"

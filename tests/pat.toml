@@ -1,0 +1,10 @@
+# the tests import the package as a program depending on it does
+[package]
+name = "vigipat_tests"
+entry = "test_text.pat"
+
+[dependencies]
+vigipat = { path = "../src" }
+
+[pat]
+commit = "46f796e"

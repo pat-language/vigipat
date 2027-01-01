@@ -1,0 +1,44 @@
+# vigipat's server on vigipat-server: the agents' API and the dashboard
+# over TLS on 8443, the alerts on Zulip, the escalation e-mails
+# (docs/deploy.md).
+[Unit]
+Description=vigipat server
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/vigipat server --config /etc/vigipat/server.toml
+Restart=always
+RestartSec=10
+User=vigipat
+Group=vigipat
+# the secrets stay root's, mode 600: systemd hands the service a copy
+# in $CREDENTIALS_DIRECTORY (/run/credentials/vigipat-server.service),
+# which server.toml names
+LoadCredential=server.key:/etc/vigipat/server.key
+LoadCredential=zulip.env:/etc/vigipat/zulip.env
+LoadCredential=email.env:/etc/vigipat/email.env
+# the Microsoft 365 connector's app (docs/m365.md); without [m365],
+# remove the line: a missing file stops the unit
+LoadCredential=m365.env:/etc/vigipat/m365.env
+# 8443 is above 1024: no capability needed
+ProtectSystem=strict
+ProtectHome=yes
+StateDirectory=vigipat
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/vigipat
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=yes
+# every file the server writes (profiles, events, alerts) is mode 600
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

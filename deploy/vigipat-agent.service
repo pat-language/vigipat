@@ -1,0 +1,50 @@
+# vigipat's agent: collects this machine's exposure profile every hour and
+# sends it to the server, reads the logs and sends their events every
+# minute, and applies the server's bans in its own nftables table
+# `inet vigipat` (docs/deploy.md, docs/logs.md). It writes no file but
+# its state directory, where its binary lives: it replaces it there with
+# the signed releases the server offers (`auto_update`), then exits for
+# systemd to start the new one.
+[Unit]
+Description=vigipat agent (security exposure profile)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# the binary to run, in the state directory (deploy/vigipat-agent-prepare)
+ExecStartPre=/usr/local/libexec/vigipat-agent-prepare
+ExecStart=/var/lib/vigipat-agent/bin/vigipat agent --config /etc/vigipat/agent.toml
+Restart=always
+RestartSec=30
+# root: the probes read /etc/shadow and the sudoers, run `sshd -T`,
+# `nft list ruleset` and `docker ps`, and `ss -p` reads every process's
+# sockets in /proc; the log reader runs `journalctl` and reads
+# /var/log; the bans run `nft -f`, or `iptables-restore` without nft
+# (CAP_SYS_PTRACE, CAP_NET_ADMIN, AF_NETLINK: leave the capabilities,
+# the address families and /proc as they are)
+User=root
+# read-only everywhere but its state directory
+ProtectSystem=strict
+ProtectHome=read-only
+StateDirectory=vigipat-agent
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/vigipat-agent
+# iptables' lock, for the bans where nft is not installed (legacy backend)
+ReadWritePaths=-/run/xtables.lock
+NoNewPrivileges=yes
+PrivateTmp=yes
+# additional hardening that does not conflict with the probes or bans:
+# the agent only reads sysctls, never loads modules, never writes cgroups
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+# state files (profiles, positions, bans) are mode 600
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

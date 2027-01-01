@@ -1,0 +1,36 @@
+#
+# This file MUST be edited with the 'visudo' command as root.
+#
+# See the man page for details on how to write a sudoers file.
+#
+Defaults	env_reset
+Defaults	mail_badpass
+Defaults	secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+
+# This fixes CVE-2005-4890 and possibly breaks some versions of kdesu
+# (#1011624, https://bugs.kde.org/show_bug.cgi?id=452532)
+Defaults	use_pty
+
+# Host alias specification
+
+# User alias specification
+User_Alias	ADMINS = carol, \
+		dave
+
+# Cmnd alias specification
+Cmnd_Alias	SERVICES = /usr/bin/systemctl restart nginx, /usr/bin/systemctl reload nginx
+
+# User privilege specification
+root	ALL=(ALL:ALL) ALL
+
+# Members of the admin group may gain root privileges
+%admin ALL=(ALL) ALL
+
+# Allow members of group sudo to execute any command
+%sudo	ALL=(ALL:ALL) ALL
+
+ADMINS, deploy	ALL = (root) NOPASSWD: SERVICES
+
+# See sudoers(5) for more information on "@include" directives:
+
+@includedir /etc/sudoers.d
